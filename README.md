@@ -397,6 +397,7 @@ src/rpsi/
 docs/
   LABELS.md            how the target is derived, and its provenance
   MIGRATION.md         what changed from the original prototype, and why
+  LEAKAGE.md           where the remaining leakage lives, and what to try next
   figures/             generated — never hand-edited
 scripts/
   quickstart.sh        preprocess → baseline → train → evaluate
