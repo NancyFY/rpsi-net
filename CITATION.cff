@@ -1,0 +1,80 @@
+# Citation metadata. GitHub reads this file and renders a "Cite this repository"
+# button from it.
+#
+# TODO: replace the placeholder author below with your own name before publishing,
+# e.g.
+#   authors:
+#     - given-names: Ada
+#       family-names: Lovelace
+#       orcid: "https://orcid.org/0000-0000-0000-0000"
+#       affiliation: Your Institution
+
+cff-version: 1.2.0
+message: >-
+  If you use this software, please cite both this repository and the underlying
+  PhysioNet dataset.
+title: "rpsi-net: Relative Physiological Strain Index from wrist wearables"
+abstract: >-
+  A multimodal contrastive and physics-informed pipeline that separates
+  psychological stress from physical exertion in Empatica E4 wristband
+  recordings, estimating a continuous Relative Physiological Strain Index
+  (RPSI). Its physics prior models the metabolic cost of mechanical work as a
+  causal exponentially-decaying "work debt", so post-exercise recovery -- when
+  the wearer is motionless but still under metabolic strain -- is not mistaken
+  for psychological stress. Evaluated with subject-wise cross-validation, with a
+  headline metric restricted to low-motion windows so that performance cannot be
+  attributed to movement detection.
+type: software
+license: MIT
+version: 0.3.0
+repository-code: "https://github.com/NancyFY/rpsi-net"
+authors:
+  - name: "rpsi-net contributors"
+keywords:
+  - wearable computing
+  - physiological signal processing
+  - stress detection
+  - contrastive learning
+  - physics-informed neural networks
+  - photoplethysmography
+  - electrodermal activity
+  - digital health
+
+references:
+  - type: data
+    title: >-
+      Wearable Device Dataset from Induced Stress and Structured Exercise
+      Sessions
+    version: 1.0.1
+    year: 2025
+    doi: 10.13026/he0v-tf17
+    url: "https://physionet.org/content/wearable-device-dataset/1.0.1/"
+    authors:
+      - given-names: Andrea
+        family-names: Hongn
+      - given-names: Francisco
+        family-names: Bosch
+      - given-names: Lara
+        family-names: Prado
+      - given-names: Paula
+        family-names: Bonomini
+
+  - type: article
+    title: >-
+      Wearable Physiological Signals under Acute Stress and Exercise Conditions
+    journal: Scientific Data
+    volume: 12
+    issue: 1
+    year: 2025
+    doi: 10.1038/s41597-025-04845-9
+    authors:
+      - given-names: Andrea
+        family-names: Hongn
+      - given-names: Francisco
+        family-names: Bosch
+      - given-names: Lara E.
+        family-names: Prado
+      - given-names: José Manuel
+        family-names: Ferrández
+      - given-names: María Paula
+        family-names: Bonomini

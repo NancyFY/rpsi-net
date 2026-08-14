@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rpsi-net"
+version = "0.3.0"
+description = "Multimodal contrastive + physics-informed estimation of a Relative Physiological Strain Index from wrist wearables"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "rpsi-net contributors" }]
+keywords = ["wearables", "physiology", "stress", "contrastive-learning", "physics-informed", "empatica", "physionet"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "License :: OSI Approved :: MIT License",
+    "Intended Audience :: Science/Research",
+    "Topic :: Scientific/Engineering :: Medical Science Apps.",
+]
+
+dependencies = [
+    "numpy>=1.21",
+    "scipy>=1.7",
+    "pandas>=1.3",
+    "torch>=1.13",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+baselines = ["scikit-learn>=1.0"]
+viz = ["matplotlib>=3.5"]
+dev = ["pytest>=7.0", "ruff>=0.4"]
+
+[project.scripts]
+rpsi = "rpsi.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]

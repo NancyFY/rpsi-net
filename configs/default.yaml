@@ -1,0 +1,95 @@
+# Default configuration for rpsi-net.
+#
+# Every option that affects a result lives here. Loading is strict: an
+# unrecognised key raises rather than being silently ignored.
+#
+#   rpsi preprocess --config configs/default.yaml
+#   rpsi train      --config configs/default.yaml
+
+raw_root: data/raw          # the extracted PhysioNet release
+cache_root: data/processed  # windowed shards + manifest.csv
+output_root: runs/default   # checkpoints, metrics, predictions
+
+signal:
+  target_fs: 32.0           # Hz; ACC's native rate, above Nyquist for the BVP band
+  bvp_band: [0.5, 8.0]      # Hz
+  eda_lowpass: 1.0          # Hz
+  eda_phasic_highpass: 0.05 # Hz; separates phasic SCRs from tonic level
+  physio_channels: [bvp, eda, ibi]   # ibi = tachogram derived from BVP
+  kinematic_channels: [acc_x, acc_y, acc_z]
+  acc_counts_per_g: 64.0    # the E4 stores acceleration in 1/64 g
+  robust_scale: true
+  scaling: baseline         # baseline | session  (session reproduces the leaky v1 run)
+  aux_features: true        # HRV + arousal scalars supplied to the head
+  require_physio: true      # skip sessions missing a physiology stream
+
+window:
+  length_s: 60.0
+  hop_s: 15.0               # 75% overlap
+  min_coverage: 0.9
+
+physics:
+  motion_scale_g: 0.25      # calibrated against the release; see docs/MIGRATION.md
+  work_tau_s: 180.0         # metabolic work-debt decay constant
+  arousal_eda_weight: 1.0
+  arousal_hr_weight: 1.0
+  arousal_scale: 2.0
+  baseline_s: 120.0
+  baseline_selection: leading   # leading | quietest (see docs/MIGRATION.md 10.4)
+
+label:
+  strategy: protocol_selfreport   # or: session_type (naive binary ablation)
+  subject_relative: true
+  sprint_max_s: 90.0              # anaerobic sprint detection by duration
+  baseline_window_s: 180.0        # protocol edges are device handling, not rest
+  post_protocol_s: 240.0
+  stress_floor: 0.5
+  weight_exercise_work: 1.0
+  weight_exercise_recovery: 1.0   # full weight: this is the discriminative class
+  weight_stress_task: 1.0
+  weight_stress_rest: 0.5
+  weight_baseline: 0.0          # supervising these leaks the condition; see config.py
+  weight_unknown: 0.0
+  exclude_sessions: [STRESS/f07, STRESS/S02]   # see data_constraints.txt
+
+model:
+  latent_dim: 64
+  encoder: dilated          # dilated | tcn | resnet (see docs/ARCHITECTURES.md)
+  channels: [32, 64, 128]
+  kernel_sizes: [7, 5, 3]
+  dilations: [1, 2, 4]
+  dropout: 0.1
+  pooling: attention        # attention | stats | avg (avg = original prototype)
+  head_hidden: 64
+  aux_projection: true      # learned projection so the adversary can police aux
+  aux_hidden: 32
+
+loss:
+  temperature: 0.07
+  w_supervised: 1.0
+  w_contrastive: 0.1
+  w_physics_cap: 0.5
+  w_physics_floor: 0.25
+  align_motion_threshold: 0.3     # only moving windows anchor the contrastive term
+  exclude_same_session_negatives: true
+  huber_delta: 0.2
+  w_ranking: 0.5            # within-recording pairwise ordering
+  ranking_margin: 0.05
+  w_adversarial: 0.1        # gradient-reversed baseline-condition adversary
+  adversary_scope: baseline # baseline | pre_protocol (wider, see docs/MIGRATION.md 10.4)
+
+train:
+  epochs: 30
+  batch_size: 128
+  lr: 0.001
+  weight_decay: 0.0001
+  num_workers: 0
+  seed: 0
+  n_folds: 5
+  fold: null                # null runs every fold
+  device: auto
+  grad_clip: 5.0
+  early_stopping_patience: 8
+  balance_conditions: true
+  adversary_ramp: false     # DANN schedule on the reversal strength
+  baseline_fraction: 0.25   # enrich baseline windows; the adversary acts only there
